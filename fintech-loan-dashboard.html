@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FinTech Loan Eligibility Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* ===================== CSS VARIABLES ===================== */
+:root {
+  --primary: #1a56db;
+  --primary-dark: #1040b0;
+  --primary-light: #dbeafe;
+  --accent: #06b6d4;
+  --accent2: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --bg: #f0f4fa;
+  --surface: #ffffff;
+  --surface2: #f8fafd;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text2: #475569;
+  --text3: #94a3b8;
+  --sidebar-bg: #0f172a;
+  --sidebar-text: #cbd5e1;
+  --sidebar-active: #1a56db;
+  --nav-bg: #ffffff;
+  --shadow: 0 2px 16px rgba(15,23,42,0.08);
+  --shadow-lg: 0 8px 32px rgba(15,23,42,0.13);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --transition: 0.22s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="dark"] {
+  --primary: #3b82f6;
+  --primary-dark: #2563eb;
+  --primary-light: #1e3a5f;
+  --accent: #22d3ee;
+  --accent2: #34d399;
+  --bg: #0a0f1e;
+  --surface: #131929;
+  --surface2: #1a2236;
+  --border: #1e2d44;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --text3: #475569;
+  --sidebar-bg: #080d1a;
+  --sidebar-text: #94a3b8;
+  --nav-bg: #131929;
+  --shadow: 0 2px 16px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+/* ===================== RESET & BASE ===================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  font-size: 15px;
+  transition: background var(--transition), color var(--transition);
+}
+
+/* ===================== SIDEBAR ===================== */
+.sidebar {
+  width: 260px;
+  min-height: 100vh;
+  background: var(--sidebar-bg);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 200;
+  transition: transform var(--transition);
+  box-shadow: 4px 0 24px rgba(0,0,0,0.18);
+}
+.sidebar-logo {
+  padding: 28px 24px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.logo-icon {
+  width: 40px; height: 40px;
+  background: var(--primary);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.logo-text {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+.logo-text span { color: var(--accent); }
+.logo-sub { font-size: 11px; color: var(--sidebar-text); margin-top: 1px; }
+
+.sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+.nav-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+  padding: 12px 12px 6px;
+  margin-top: 8px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--sidebar-text);
+  font-size: 14px;
+  font-weight: 500;
+  transition: all var(--transition);
+  margin-bottom: 2px;
+  position: relative;
+}
+.nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+.nav-item.active {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(26,86,219,0.4);
+}
+.nav-icon { font-size: 17px; flex-shrink: 0; width: 20px; text-align: center; }
+.nav-badge {
+  margin-left: auto;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+.sidebar-footer {
+  padding: 16px 12px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+}
+.sidebar-profile {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.profile-avatar-sm {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 13px; color: #fff;
+  flex-shrink: 0;
+}
+.profile-info-sm .name { font-size: 13px; font-weight: 600; color: #fff; }
+.profile-info-sm .role { font-size: 11px; color: var(--sidebar-text); }
+
+/* ===================== MAIN LAYOUT ===================== */
+.main-wrap {
+  margin-left: 260px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  transition: margin var(--transition);
+}
+
+/* ===================== TOPBAR ===================== */
+.topbar {
+  height: 64px;
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+.topbar-title {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
+  flex: 1;
+  color: var(--text);
+}
+.topbar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 40px;
+  padding: 7px 16px;
+  min-width: 220px;
+  transition: all var(--transition);
+}
+.topbar-search:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+.topbar-search input {
+  background: transparent; border: none; outline: none;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--text);
+  width: 100%;
+}
+.topbar-search input::placeholder { color: var(--text3); }
+
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.icon-btn {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  transition: all var(--transition);
+  color: var(--text2);
+  position: relative;
+}
+.icon-btn:hover { background: var(--primary-light); color: var(--primary); border-color: var(--primary); }
+.notif-dot {
+  position: absolute; top: 6px; right: 6px;
+  width: 7px; height: 7px;
+  background: var(--danger);
+  border-radius: 50%;
+  border: 1px solid var(--nav-bg);
+}
+.topbar-profile {
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 40px;
+  border: 1px solid var(--border);
+  transition: all var(--transition);
+}
+.topbar-profile:hover { background: var(--surface2); }
+.profile-avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; color: #fff; font-size: 13px;
+}
+.profile-name { font-size: 13px; font-weight: 600; }
+
+/* ===================== PAGE CONTENT ===================== */
+.page-content { flex: 1; padding: 28px; overflow-y: auto; }
+.page { display: none; animation: fadeSlide .3s ease; }
+.page.active { display: block; }
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===================== CARDS ===================== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: box-shadow var(--transition);
+}
+.card:hover { box-shadow: var(--shadow-lg); }
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px 0;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.card-body { padding: 0 24px 24px; }
+
+/* ===================== STAT CARDS ===================== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: all var(--transition);
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 70px; height: 70px;
+  border-radius: 0 var(--radius) 0 70px;
+  opacity: 0.12;
+}
+.stat-card.blue::before   { background: var(--primary); }
+.stat-card.green::before  { background: var(--accent2); }
+.stat-card.amber::before  { background: var(--warning); }
+.stat-card.red::before    { background: var(--danger); }
+.stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.stat-icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.stat-icon.blue  { background: var(--primary-light); }
+.stat-icon.green { background: #d1fae5; }
+.stat-icon.amber { background: #fef3c7; }
+.stat-icon.red   { background: #fee2e2; }
+[data-theme="dark"] .stat-icon.green { background: #064e3b33; }
+[data-theme="dark"] .stat-icon.amber { background: #78350f33; }
+[data-theme="dark"] .stat-icon.red   { background: #7f1d1d33; }
+.stat-value {
+  font-family: var(--font-head);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1;
+}
+.stat-label { font-size: 13px; color: var(--text2); font-weight: 500; }
+.stat-change {
+  font-size: 12px;
+  font-weight: 600;
+  display: flex; align-items: center; gap: 4px;
+}
+.stat-change.up   { color: var(--accent2); }
+.stat-change.down { color: var(--danger); }
+
+/* ===================== GRID LAYOUTS ===================== */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; margin-bottom: 24px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; margin-bottom: 24px; }
+.col-span-2 { grid-column: span 2; }
+
+/* ===================== TABLE ===================== */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  background: var(--surface2);
+  padding: 12px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text2);
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 13px 16px;
+  font-size: 13px;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface2); }
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+.badge-green  { background: #d1fae5; color: #065f46; }
+.badge-red    { background: #fee2e2; color: #991b1b; }
+.badge-amber  { background: #fef3c7; color: #92400e; }
+.badge-blue   { background: var(--primary-light); color: var(--primary-dark); }
+[data-theme="dark"] .badge-green { background: #064e3b55; color: #34d399; }
+[data-theme="dark"] .badge-red   { background: #7f1d1d55; color: #f87171; }
+[data-theme="dark"] .badge-amber { background: #78350f55; color: #fbbf24; }
+[data-theme="dark"] .badge-blue  { background: #1e3a5f55; color: #60a5fa; }
+
+/* ===================== FORM ===================== */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1/-1; }
+.form-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.form-control {
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  outline: none;
+  transition: all var(--transition);
+}
+.form-control:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+  background: var(--surface);
+}
+.form-control::placeholder { color: var(--text3); }
+select.form-control { cursor: pointer; }
+.form-actions {
+  display: flex; gap: 12px; margin-top: 8px; grid-column: 1/-1;
+}
+
+/* ===================== BUTTONS ===================== */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 22px;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  text-decoration: none;
+}
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(26,86,219,0.3);
+}
+.btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(26,86,219,0.4); }
+.btn-secondary {
+  background: var(--surface2);
+  color: var(--text2);
+  border: 1.5px solid var(--border);
+}
+.btn-secondary:hover { background: var(--border); color: var(--text); }
+.btn-success { background: var(--accent2); color: #fff; box-shadow: 0 4px 12px rgba(16,185,129,0.3); }
+.btn-success:hover { background: #059669; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #dc2626; }
+.btn-outline {
+  background: transparent; color: var(--primary);
+  border: 1.5px solid var(--primary);
+}
+.btn-outline:hover { background: var(--primary); color: #fff; }
+.btn-sm { padding: 6px 14px; font-size: 12px; }
+.btn-lg { padding: 13px 28px; font-size: 15px; }
+.btn-block { width: 100%; justify-content: center; }
+
+/* ===================== SECTION TITLE ===================== */
+.section-title {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(to right, var(--primary), transparent);
+  border-radius: 2px;
+}
+
+/* ===================== ELIGIBILITY RESULT ===================== */
+.eligibility-result {
+  display: none;
+  margin-top: 24px;
+}
+.result-card {
+  border-radius: var(--radius);
+  padding: 32px;
+  text-align: center;
+  border: 2px solid;
+  position: relative;
+  overflow: hidden;
+}
+.result-card.eligible   { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-color: #10b981; }
+.result-card.ineligible { background: linear-gradient(135deg, #fff1f2, #fee2e2); border-color: #ef4444; }
+[data-theme="dark"] .result-card.eligible   { background: linear-gradient(135deg, #064e3b33, #065f4655); border-color: #10b981; }
+[data-theme="dark"] .result-card.ineligible { background: linear-gradient(135deg, #7f1d1d33, #991b1b44); border-color: #ef4444; }
+.result-emoji { font-size: 56px; margin-bottom: 12px; }
+.result-status {
+  font-family: var(--font-head);
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.result-card.eligible   .result-status { color: #065f46; }
+.result-card.ineligible .result-status { color: #991b1b; }
+[data-theme="dark"] .result-card.eligible   .result-status { color: #34d399; }
+[data-theme="dark"] .result-card.ineligible .result-status { color: #f87171; }
+
+.result-metrics {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.result-metric {
+  background: rgba(255,255,255,0.7);
+  border-radius: var(--radius-sm);
+  padding: 14px 22px;
+  min-width: 120px;
+}
+[data-theme="dark"] .result-metric { background: rgba(0,0,0,0.2); }
+.result-metric-value {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+}
+.result-metric-label { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* ===================== PROGRESS METER ===================== */
+.progress-wrap { margin: 12px 0; }
+.progress-track {
+  height: 10px;
+  background: var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 1.2s cubic-bezier(.4,0,.2,1);
+}
+.progress-labels {
+  display: flex; justify-content: space-between;
+  font-size: 11px; color: var(--text3);
+  margin-top: 4px;
+}
+
+/* ===================== SCORE METER ===================== */
+.score-meter-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 24px;
+}
+.score-arc {
+  position: relative; width: 200px; height: 110px; overflow: hidden;
+}
+.score-arc svg { width: 200px; height: 200px; margin-top: -90px; }
+.score-number {
+  position: absolute;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-head);
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* ===================== TIMELINE ===================== */
+.timeline { display: flex; flex-direction: column; gap: 0; padding: 8px 0; }
+.timeline-item {
+  display: flex; gap: 16px; position: relative;
+}
+.timeline-item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 19px; top: 40px;
+  width: 2px; height: calc(100% - 16px);
+  background: var(--border);
+}
+.timeline-item.done::before  { background: var(--accent2); }
+.timeline-item.active-tl::before { background: linear-gradient(to bottom, var(--primary), var(--border)); }
+.timeline-dot {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--surface2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  z-index: 1;
+  transition: all var(--transition);
+}
+.timeline-item.done .timeline-dot     { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+.timeline-item.active-tl .timeline-dot { background: var(--primary); border-color: var(--primary); color: #fff; animation: pulse 2s infinite; }
+.timeline-item.rejected .timeline-dot { background: var(--danger); border-color: var(--danger); color: #fff; }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(26,86,219,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(26,86,219,0); }
+}
+.timeline-body { padding: 8px 0 24px; }
+.timeline-title { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+.timeline-desc  { font-size: 12px; color: var(--text2); }
+.timeline-time  { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+/* ===================== DOCUMENT CHECK ===================== */
+.doc-list { display: flex; flex-direction: column; gap: 12px; }
+.doc-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.doc-item:hover { border-color: var(--primary); background: var(--primary-light); }
+.doc-item.verified { border-color: var(--accent2); }
+.doc-icon { font-size: 26px; }
+.doc-info { flex: 1; }
+.doc-name { font-weight: 600; font-size: 14px; }
+.doc-desc { font-size: 12px; color: var(--text2); }
+.doc-status { font-size: 22px; }
+
+/* ===================== EMI CALCULATOR RESULT ===================== */
+.emi-result {
+  display: none;
+  grid-column: 1/-1;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  border-radius: var(--radius);
+  padding: 28px;
+  color: #fff;
+  text-align: center;
+  animation: fadeSlide .4s ease;
+}
+.emi-result-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 16px; }
+.emi-metric-value {
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 800;
+}
+.emi-metric-label { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+
+/* ===================== NOTIFICATION ===================== */
+.notif-panel {
+  position: fixed;
+  top: 74px; right: 20px;
+  width: 320px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  z-index: 300;
+  display: none;
+  animation: fadeSlide .25s ease;
+}
+.notif-panel.show { display: block; }
+.notif-header {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.notif-header h4 { font-family: var(--font-head); font-weight: 700; font-size: 15px; }
+.notif-item {
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.notif-item:last-child { border: none; }
+.notif-dot2 {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--primary);
+  margin-top: 5px; flex-shrink: 0;
+}
+.notif-text { font-size: 13px; line-height: 1.5; }
+.notif-time { font-size: 11px; color: var(--text3); }
+
+/* ===================== MOBILE MENU BTN ===================== */
+.mobile-menu-btn {
+  display: none;
+  position: fixed;
+  top: 14px; left: 14px;
+  z-index: 300;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+/* ===================== TOAST ===================== */
+.toast-container {
+  position: fixed; bottom: 24px; right: 24px;
+  z-index: 999; display: flex; flex-direction: column; gap: 8px;
+}
+.toast {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  min-width: 280px;
+  box-shadow: var(--shadow-lg);
+  animation: slideIn .3s ease;
+  display: flex; align-items: center; gap: 10px;
+}
+.toast.success { border-left-color: var(--accent2); }
+.toast.error   { border-left-color: var(--danger); }
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+.toast-icon { font-size: 18px; }
+.toast-text { font-size: 13px; font-weight: 500; }
+
+/* ===================== CHART CONTAINER ===================== */
+.chart-container { position: relative; height: 240px; }
+.chart-container-lg { position: relative; height: 300px; }
+
+/* ===================== SCORE CATEGORY PILLS ===================== */
+.score-pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.score-pill {
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 2px solid transparent;
+  transition: all var(--transition);
+}
+.score-pill.poor     { background: #fee2e2; color: #991b1b; }
+.score-pill.average  { background: #fef3c7; color: #92400e; }
+.score-pill.good     { background: #d1fae5; color: #065f46; }
+.score-pill.excellent{ background: #dbeafe; color: #1e40af; }
+.score-pill.active   { border-color: currentColor; transform: scale(1.08); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+[data-theme="dark"] .score-pill.poor      { background: #7f1d1d44; color: #f87171; }
+[data-theme="dark"] .score-pill.average   { background: #78350f44; color: #fbbf24; }
+[data-theme="dark"] .score-pill.good      { background: #064e3b44; color: #34d399; }
+[data-theme="dark"] .score-pill.excellent { background: #1e3a5f44; color: #60a5fa; }
+
+/* ===================== SUGGESTIONS ===================== */
+.suggestions-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.suggestion-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px 14px;
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  border-left: 3px solid var(--primary);
+}
+.suggestion-icon { font-size: 16px; flex-shrink: 0; }
+
+/* ===================== TRACKING CARDS ===================== */
+.tracking-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.tracking-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.tracking-card:hover, .tracking-card.selected { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
+.tracking-app-id { font-family: var(--font-head); font-weight: 700; font-size: 15px; }
+.tracking-app-name { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.tracking-status { margin-top: 10px; }
+
+/* ===================== FILTER/SEARCH BAR ===================== */
+.filter-bar {
+  display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;
+  align-items: center;
+}
+.filter-bar .form-control { min-width: 140px; }
+
+/* ===================== DARK MODE TOGGLE ===================== */
+.dark-toggle {
+  display: flex; align-items: center; gap: 6px;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 40px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  font-size: 13px;
+  color: var(--text2);
+  transition: all var(--transition);
+}
+.dark-toggle:hover { border-color: var(--primary); color: var(--primary); }
+.toggle-track {
+  width: 32px; height: 18px;
+  background: var(--border);
+  border-radius: 18px;
+  position: relative;
+  transition: background var(--transition);
+}
+[data-theme="dark"] .toggle-track { background: var(--primary); }
+.toggle-thumb {
+  width: 12px; height: 12px;
+  background: #fff;
+  border-radius: 50%;
+  position: absolute;
+  top: 3px; left: 3px;
+  transition: left var(--transition);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+[data-theme="dark"] .toggle-thumb { left: 17px; }
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width: 1100px) {
+  .stats-grid { grid-template-columns: repeat(2,1fr); }
+  .grid-4 { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main-wrap { margin-left: 0; }
+  .mobile-menu-btn { display: flex; }
+  .topbar { padding: 0 16px 0 58px; }
+  .tracking-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .grid-2, .grid-3, .form-grid { grid-template-columns: 1fr; }
+  .form-group.full { grid-column: 1; }
+  .form-actions { flex-direction: column; }
+  .page-content { padding: 16px; }
+  .result-metrics { flex-direction: column; align-items: center; }
+  .emi-result-grid { grid-template-columns: 1fr; }
+  .tracking-grid { grid-template-columns: 1fr; }
+  .topbar-search { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Mobile Menu Button -->
+<button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+
+<!-- ===================== SIDEBAR ===================== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">💳</div>
+    <div>
+      <div class="logo-text">Fin<span>Tech</span></div>
+      <div class="logo-sub">Loan Dashboard</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <div class="nav-item active" onclick="navigate('dashboard',this)">
+      <span class="nav-icon">🏠</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="navigate('application',this)">
+      <span class="nav-icon">📋</span> New Application
+    </div>
+    <div class="nav-item" onclick="navigate('eligibility',this)">
+      <span class="nav-icon">✅</span> Eligibility Checker
+    </div>
+    <div class="nav-section-label">Tools</div>
+    <div class="nav-item" onclick="navigate('emi',this)">
+      <span class="nav-icon">🧮</span> EMI Calculator
+    </div>
+    <div class="nav-item" onclick="navigate('credit',this)">
+      <span class="nav-icon">📊</span> Credit Score Analyzer
+    </div>
+    <div class="nav-section-label">Operations</div>
+    <div class="nav-item" onclick="navigate('documents',this)">
+      <span class="nav-icon">📁</span> Document Verification
+    </div>
+    <div class="nav-item" onclick="navigate('tracking',this)">
+      <span class="nav-icon">🔍</span> Application Tracking
+    </div>
+    <div class="nav-item" onclick="navigate('analytics',this)">
+      <span class="nav-icon">📈</span> Analytics
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-profile">
+      <div class="profile-avatar-sm">RA</div>
+      <div class="profile-info-sm">
+        <div class="name">Rahul Aggarwal</div>
+        <div class="role">Senior Loan Agent</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ===================== MAIN WRAP ===================== -->
+<div class="main-wrap">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-search">
+      <span>🔍</span>
+      <input type="text" id="global-search" placeholder="Search applications…" oninput="globalSearch(this.value)"/>
+    </div>
+    <div class="topbar-actions">
+      <div class="dark-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">🌙</span>
+        <div class="toggle-track"><div class="toggle-thumb"></div></div>
+      </div>
+      <button class="icon-btn" onclick="toggleNotif()" title="Notifications">
+        🔔<span class="notif-dot"></span>
+      </button>
+      <button class="icon-btn" onclick="exportPDF()" title="Export PDF">📄</button>
+    </div>
+    <div class="topbar-profile">
+      <div class="profile-avatar">RA</div>
+      <span class="profile-name">Rahul A.</span>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION PANEL -->
+  <div class="notif-panel" id="notif-panel">
+    <div class="notif-header">
+      <h4>🔔 Notifications</h4>
+      <button class="btn btn-sm btn-secondary" onclick="toggleNotif()">×</button>
+    </div>
+    <div class="notif-item">
+      <div class="notif-dot2"></div>
+      <div>
+        <div class="notif-text">Application #APP004 approved successfully</div>
+        <div class="notif-time">2 minutes ago</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-dot2" style="background:var(--warning)"></div>
+      <div>
+        <div class="notif-text">Document verification pending for Anita S.</div>
+        <div class="notif-time">15 minutes ago</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-dot2" style="background:var(--danger)"></div>
+      <div>
+        <div class="notif-text">Application #APP002 rejected — low credit score</div>
+        <div class="notif-time">1 hour ago</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-dot2" style="background:var(--accent2)"></div>
+      <div>
+        <div class="notif-text">New application submitted by Kiran M.</div>
+        <div class="notif-time">3 hours ago</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PAGE CONTENT ===================== -->
+  <main class="page-content">
+
+    <!-- ======= DASHBOARD HOME ======= -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon blue">📑</div>
+          <div class="stat-value" data-counter="248">0</div>
+          <div class="stat-label">Total Applications</div>
+          <div class="stat-change up">↑ 12% this month</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon green">✅</div>
+          <div class="stat-value" data-counter="174">0</div>
+          <div class="stat-label">Approved Loans</div>
+          <div class="stat-change up">↑ 8.5% vs last month</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-icon amber">⏳</div>
+          <div class="stat-value" data-counter="42">0</div>
+          <div class="stat-label">Pending Applications</div>
+          <div class="stat-change down">↓ 3 from yesterday</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon red">❌</div>
+          <div class="stat-value" data-counter="32">0</div>
+          <div class="stat-label">Rejected Applications</div>
+          <div class="stat-change up">↑ 2 this week</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Monthly Applications</span>
+            <span class="badge badge-blue">2025</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-container"><canvas id="monthlyChart"></canvas></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Approval Rate</span>
+            <span class="badge badge-green">70.2%</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-container"><canvas id="approvalChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Recent Applications</span>
+          <div class="filter-bar" style="margin:0">
+            <input type="text" class="form-control" id="table-search" placeholder="🔍 Search…" oninput="filterTable(this.value)" style="padding:7px 12px;font-size:13px;"/>
+            <select class="form-control" id="status-filter" onchange="filterTable()" style="padding:7px 12px;font-size:13px;">
+              <option value="">All Status</option>
+              <option value="Approved">Approved</option>
+              <option value="Pending">Pending</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table id="main-table">
+              <thead>
+                <tr>
+                  <th>App ID</th><th>Customer Name</th><th>Loan Amount</th>
+                  <th>Credit Score</th><th>Status</th><th>Date</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="main-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= APPLICATION FORM ======= -->
+    <div class="page" id="page-application">
+      <div class="section-title">📋 New Loan Application</div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Customer Information</span>
+          <span class="badge badge-blue">Step 1 of 1</span>
+        </div>
+        <div class="card-body">
+          <form id="loan-form" onsubmit="submitApplication(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Full Name *</label>
+                <input type="text" class="form-control" id="f-name" placeholder="Enter full name" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Age *</label>
+                <input type="number" class="form-control" id="f-age" placeholder="e.g. 30" min="18" max="70" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Gender *</label>
+                <select class="form-control" id="f-gender" required>
+                  <option value="">Select Gender</option>
+                  <option>Male</option><option>Female</option><option>Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Mobile Number *</label>
+                <input type="tel" class="form-control" id="f-mobile" placeholder="+91 XXXXX XXXXX" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address *</label>
+                <input type="email" class="form-control" id="f-email" placeholder="email@example.com" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Occupation *</label>
+                <input type="text" class="form-control" id="f-occupation" placeholder="e.g. Software Engineer" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Employment Type *</label>
+                <select class="form-control" id="f-employment" required>
+                  <option value="">Select Type</option>
+                  <option>Salaried</option><option>Self-Employed</option><option>Business Owner</option><option>Freelancer</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Work Experience (Years) *</label>
+                <input type="number" class="form-control" id="f-experience" placeholder="e.g. 5" min="0" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Monthly Income (₹) *</label>
+                <input type="number" class="form-control" id="f-income" placeholder="e.g. 50000" min="0" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Existing EMI (₹/month)</label>
+                <input type="number" class="form-control" id="f-emi" placeholder="0 if none" min="0" value="0"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Loan Amount Required (₹) *</label>
+                <input type="number" class="form-control" id="f-loan" placeholder="e.g. 500000" min="0" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Credit Score *</label>
+                <input type="number" class="form-control" id="f-credit" placeholder="300 - 900" min="300" max="900" required/>
+              </div>
+              <div class="form-group full">
+                <label class="form-label">Loan Purpose *</label>
+                <select class="form-control" id="f-purpose" required>
+                  <option value="">Select Purpose</option>
+                  <option>Home Purchase</option><option>Business Expansion</option><option>Education</option>
+                  <option>Medical</option><option>Vehicle Purchase</option><option>Debt Consolidation</option><option>Other</option>
+                </select>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">🚀 Submit Application</button>
+                <button type="button" class="btn btn-secondary btn-lg" onclick="resetForm()">🔄 Reset Form</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= ELIGIBILITY CHECKER ======= -->
+    <div class="page" id="page-eligibility">
+      <div class="section-title">✅ Loan Eligibility Checker</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Customer Details</span></div>
+          <div class="card-body">
+            <div class="form-grid" style="grid-template-columns:1fr;">
+              <div class="form-group">
+                <label class="form-label">Monthly Income (₹)</label>
+                <input type="number" class="form-control" id="e-income" placeholder="e.g. 50000" min="0"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Existing EMI (₹/month)</label>
+                <input type="number" class="form-control" id="e-emi" placeholder="0 if none" min="0" value="0"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Credit Score (300-900)</label>
+                <input type="number" class="form-control" id="e-credit" placeholder="e.g. 750" min="300" max="900"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Work Experience (Years)</label>
+                <input type="number" class="form-control" id="e-experience" placeholder="e.g. 4" min="0"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Loan Amount Required (₹)</label>
+                <input type="number" class="form-control" id="e-loan" placeholder="e.g. 500000" min="0"/>
+              </div>
+              <button class="btn btn-primary btn-lg btn-block" onclick="checkEligibility()">🔍 Check Eligibility</button>
+            </div>
+          </div>
+        </div>
+        <div id="eligibility-result" class="eligibility-result" style="display:flex;flex-direction:column;gap:16px;">
+          <div class="result-card" id="result-card">
+            <div class="result-emoji" id="result-emoji">🎉</div>
+            <div class="result-status" id="result-status">Checking…</div>
+            <div id="result-detail" style="font-size:14px;color:var(--text2);margin-top:6px;"></div>
+            <div class="result-metrics">
+              <div class="result-metric">
+                <div class="result-metric-value" id="res-score">-</div>
+                <div class="result-metric-label">Eligibility Score</div>
+              </div>
+              <div class="result-metric">
+                <div class="result-metric-value" id="res-risk">-</div>
+                <div class="result-metric-label">Risk Level</div>
+              </div>
+              <div class="result-metric">
+                <div class="result-metric-value" id="res-amount">-</div>
+                <div class="result-metric-label">Recommended Loan</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Score Breakdown</span></div>
+            <div class="card-body" id="score-breakdown"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= EMI CALCULATOR ======= -->
+    <div class="page" id="page-emi">
+      <div class="section-title">🧮 EMI Calculator</div>
+      <div class="card" style="max-width:700px;margin:auto;">
+        <div class="card-header"><span class="card-title">Loan Details</span></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Loan Amount (₹)</label>
+              <input type="number" class="form-control" id="emi-amount" placeholder="e.g. 500000" oninput="calcEMI()"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Annual Interest Rate (%)</label>
+              <input type="number" class="form-control" id="emi-rate" placeholder="e.g. 10.5" step="0.1" oninput="calcEMI()"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Loan Tenure (Months)</label>
+              <input type="number" class="form-control" id="emi-tenure" placeholder="e.g. 60" oninput="calcEMI()"/>
+            </div>
+            <div class="form-group" style="display:flex;align-items:flex-end;">
+              <button class="btn btn-primary btn-block" onclick="calcEMI()">📊 Calculate EMI</button>
+            </div>
+            <div class="emi-result" id="emi-result">
+              <div style="font-size:13px;opacity:.85;margin-bottom:8px;">Loan Breakdown</div>
+              <div class="emi-result-grid">
+                <div>
+                  <div class="emi-metric-value" id="emi-monthly">₹0</div>
+                  <div class="emi-metric-label">Monthly EMI</div>
+                </div>
+                <div>
+                  <div class="emi-metric-value" id="emi-interest">₹0</div>
+                  <div class="emi-metric-label">Total Interest</div>
+                </div>
+                <div>
+                  <div class="emi-metric-value" id="emi-total">₹0</div>
+                  <div class="emi-metric-label">Total Payable</div>
+                </div>
+              </div>
+            </div>
+            <div class="form-group full" id="emi-chart-wrap" style="display:none;">
+              <div class="chart-container"><canvas id="emiChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= CREDIT SCORE ANALYZER ======= -->
+    <div class="page" id="page-credit">
+      <div class="section-title">📊 Credit Score Analyzer</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Enter Credit Score</span></div>
+          <div class="card-body">
+            <div class="form-group" style="margin-bottom:16px;">
+              <label class="form-label">Credit Score (300–900)</label>
+              <input type="range" min="300" max="900" value="750" id="credit-slider" class="form-control" style="padding:4px 0;cursor:pointer;" oninput="analyzeCredit(this.value)"/>
+              <input type="number" class="form-control" id="credit-input" value="750" min="300" max="900" style="margin-top:8px;" oninput="syncSlider(this.value)"/>
+            </div>
+            <div class="score-pills">
+              <div class="score-pill poor">Poor (300–550)</div>
+              <div class="score-pill average">Average (551–700)</div>
+              <div class="score-pill good">Good (701–800)</div>
+              <div class="score-pill excellent">Excellent (801–900)</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Score Analysis</span></div>
+          <div class="card-body">
+            <div class="score-meter-wrap">
+              <div class="score-arc">
+                <svg viewBox="0 0 200 200">
+                  <defs>
+                    <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#ef4444"/>
+                      <stop offset="40%" stop-color="#f59e0b"/>
+                      <stop offset="70%" stop-color="#10b981"/>
+                      <stop offset="100%" stop-color="#1a56db"/>
+                    </linearGradient>
+                  </defs>
+                  <circle cx="100" cy="100" r="80" fill="none" stroke="var(--border)" stroke-width="16" stroke-dasharray="251.2" stroke-dashoffset="0" transform="rotate(180 100 100)" stroke-linecap="round"/>
+                  <circle id="score-circle" cx="100" cy="100" r="80" fill="none" stroke="url(#scoreGrad)" stroke-width="16" stroke-dasharray="251.2" stroke-dashoffset="150" transform="rotate(180 100 100)" stroke-linecap="round" style="transition:stroke-dashoffset 1s ease;"/>
+                </svg>
+                <div class="score-number" id="score-display">750</div>
+              </div>
+              <div id="score-category" style="font-size:18px;font-weight:700;font-family:var(--font-head);"></div>
+              <div id="score-message" style="font-size:13px;color:var(--text2);text-align:center;max-width:240px;"></div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-track">
+                <div class="progress-fill" id="score-progress" style="width:0%;background:linear-gradient(to right,#ef4444,#f59e0b,#10b981,#1a56db);"></div>
+              </div>
+              <div class="progress-labels"><span>300</span><span>550</span><span>700</span><span>800</span><span>900</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:0;">
+        <div class="card-header"><span class="card-title">💡 Improvement Suggestions</span></div>
+        <div class="card-body">
+          <div class="suggestions-list" id="suggestions-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= DOCUMENT VERIFICATION ======= -->
+    <div class="page" id="page-documents">
+      <div class="section-title">📁 Document Verification</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Upload & Verify Documents</span>
+            <span class="badge badge-amber" id="docs-count">0/5 Verified</span>
+          </div>
+          <div class="card-body">
+            <div class="doc-list" id="doc-list">
+              <div class="doc-item" onclick="toggleDoc(this,0)" data-verified="false">
+                <div class="doc-icon">🪪</div>
+                <div class="doc-info">
+                  <div class="doc-name">Aadhaar Card</div>
+                  <div class="doc-desc">Government photo ID (12-digit UID)</div>
+                </div>
+                <div class="doc-status">⬜</div>
+              </div>
+              <div class="doc-item" onclick="toggleDoc(this,1)" data-verified="false">
+                <div class="doc-icon">💳</div>
+                <div class="doc-info">
+                  <div class="doc-name">PAN Card</div>
+                  <div class="doc-desc">Permanent Account Number for tax identification</div>
+                </div>
+                <div class="doc-status">⬜</div>
+              </div>
+              <div class="doc-item" onclick="toggleDoc(this,2)" data-verified="false">
+                <div class="doc-icon">📄</div>
+                <div class="doc-info">
+                  <div class="doc-name">Salary Slip</div>
+                  <div class="doc-desc">Last 3 months payslips</div>
+                </div>
+                <div class="doc-status">⬜</div>
+              </div>
+              <div class="doc-item" onclick="toggleDoc(this,3)" data-verified="false">
+                <div class="doc-icon">🏦</div>
+                <div class="doc-info">
+                  <div class="doc-name">Bank Statement</div>
+                  <div class="doc-desc">Last 6 months bank statement</div>
+                </div>
+                <div class="doc-status">⬜</div>
+              </div>
+              <div class="doc-item" onclick="toggleDoc(this,4)" data-verified="false">
+                <div class="doc-icon">📸</div>
+                <div class="doc-info">
+                  <div class="doc-name">Photograph</div>
+                  <div class="doc-desc">Recent passport-size photograph</div>
+                </div>
+                <div class="doc-status">⬜</div>
+              </div>
+            </div>
+            <div style="margin-top:16px;">
+              <button class="btn btn-success btn-block" onclick="verifyAll()">✅ Mark All Verified</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Verification Progress</span></div>
+          <div class="card-body">
+            <div style="text-align:center;padding:16px 0 8px;">
+              <div style="font-family:var(--font-head);font-size:48px;font-weight:800;color:var(--primary);" id="docs-pct">0%</div>
+              <div style="font-size:13px;color:var(--text2);">Documents Verified</div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-track" style="height:14px;">
+                <div class="progress-fill" id="docs-progress" style="width:0%;background:var(--accent2);"></div>
+              </div>
+            </div>
+            <div class="chart-container" style="height:200px;margin-top:16px;">
+              <canvas id="docsChart"></canvas>
+            </div>
+            <div id="docs-status-msg" style="margin-top:16px;text-align:center;font-size:14px;color:var(--text2);">
+              Click on each document to mark it as verified
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= APPLICATION TRACKING ======= -->
+    <div class="page" id="page-tracking">
+      <div class="section-title">🔍 Application Tracking</div>
+      <div class="tracking-grid" id="tracking-grid"></div>
+      <div class="card" id="tracking-detail" style="display:none;">
+        <div class="card-header">
+          <span class="card-title" id="tracking-app-id">APP001</span>
+          <span id="tracking-app-status"></span>
+        </div>
+        <div class="card-body">
+          <div class="timeline" id="tracking-timeline"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= ANALYTICS ======= -->
+    <div class="page" id="page-analytics">
+      <div class="section-title">📈 Analytics Dashboard</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Approvals by Month</span></div>
+          <div class="card-body"><div class="chart-container-lg"><canvas id="a-monthly"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Approval vs Rejection Ratio</span></div>
+          <div class="card-body"><div class="chart-container-lg"><canvas id="a-ratio"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Customer Income Distribution</span></div>
+          <div class="card-body"><div class="chart-container-lg"><canvas id="a-income"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Loan Amount Distribution</span></div>
+          <div class="card-body"><div class="chart-container-lg"><canvas id="a-loan"></canvas></div></div>
+        </div>
+      </div>
+    </div>
+
+  </main><!-- end page-content -->
+</div><!-- end main-wrap -->
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ===================== JAVASCRIPT ===================== -->
+<script>
+// ===================== DATA =====================
+let applications = JSON.parse(localStorage.getItem('ft_apps') || '[]');
+if (applications.length === 0) {
+  applications = [
+    { id:'APP001', name:'Priya Sharma',    loan:500000, credit:780, status:'Approved', date:'2025-06-01', income:65000, emi:8000,  exp:5, stage:4 },
+    { id:'APP002', name:'Rahul Gupta',     loan:200000, credit:520, status:'Rejected', date:'2025-06-02', income:28000, emi:12000, exp:1, stage:4 },
+    { id:'APP003', name:'Anita Singh',     loan:750000, credit:710, status:'Pending',  date:'2025-06-03', income:82000, emi:15000, exp:7, stage:2 },
+    { id:'APP004', name:'Kiran Mehta',     loan:300000, credit:800, status:'Approved', date:'2025-06-04', income:55000, emi:5000,  exp:4, stage:4 },
+    { id:'APP005', name:'Vijay Patel',     loan:1000000,credit:650, status:'Pending',  date:'2025-06-04', income:95000, emi:18000, exp:9, stage:3 },
+    { id:'APP006', name:'Sneha Reddy',     loan:450000, credit:760, status:'Approved', date:'2025-06-05', income:60000, emi:7000,  exp:6, stage:4 },
+    { id:'APP007', name:'Arjun Nair',      loan:180000, credit:490, status:'Rejected', date:'2025-06-05', income:22000, emi:9000,  exp:0, stage:4 },
+    { id:'APP008', name:'Pooja Iyer',      loan:600000, credit:820, status:'Approved', date:'2025-06-06', income:75000, emi:10000, exp:8, stage:4 },
+  ];
+  saveApps();
+}
+function saveApps() { localStorage.setItem('ft_apps', JSON.stringify(applications)); }
+
+let docsChart, emiChartInst;
+
+// ===================== NAVIGATION =====================
+const pageTitles = {
+  dashboard:'Dashboard', application:'New Application',
+  eligibility:'Eligibility Checker', emi:'EMI Calculator',
+  credit:'Credit Score Analyzer', documents:'Document Verification',
+  tracking:'Application Tracking', analytics:'Analytics'
+};
+function navigate(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('topbar-title').textContent = pageTitles[page] || page;
+  // Lazy init charts
+  if (page==='analytics') initAnalyticsCharts();
+  if (page==='documents') initDocsChart();
+  if (page==='credit') analyzeCredit(document.getElementById('credit-slider').value);
+  if (page==='tracking') renderTrackingGrid();
+  if (page==='dashboard') renderTable(applications);
+  // close sidebar on mobile
+  if (window.innerWidth < 900) document.getElementById('sidebar').classList.remove('open');
+}
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ===================== COUNTER ANIMATION =====================
+function animateCounters() {
+  document.querySelectorAll('[data-counter]').forEach(el => {
+    const target = +el.dataset.counter;
+    let cur = 0;
+    const step = Math.ceil(target / 40);
+    const interval = setInterval(() => {
+      cur = Math.min(cur + step, target);
+      el.textContent = cur;
+      if (cur >= target) clearInterval(interval);
+    }, 30);
+  });
+}
+
+// ===================== TABLE =====================
+function renderTable(data) {
+  const tbody = document.getElementById('main-tbody');
+  tbody.innerHTML = '';
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--text3);">No applications found</td></tr>';
+    return;
+  }
+  data.forEach(app => {
+    const badgeClass = app.status==='Approved'?'badge-green': app.status==='Rejected'?'badge-red':'badge-amber';
+    tbody.innerHTML += `
+      <tr>
+        <td><strong>${app.id}</strong></td>
+        <td>${app.name}</td>
+        <td>₹${(app.loan/100000).toFixed(1)}L</td>
+        <td><strong>${app.credit}</strong></td>
+        <td><span class="badge ${badgeClass}">${app.status}</span></td>
+        <td>${app.date}</td>
+        <td>
+          <button class="btn btn-sm btn-outline" onclick="trackApp('${app.id}')">Track</button>
+        </td>
+      </tr>`;
+  });
+}
+function filterTable(val) {
+  const search = (val || document.getElementById('table-search')?.value || '').toLowerCase();
+  const status = document.getElementById('status-filter')?.value || '';
+  const filtered = applications.filter(a =>
+    (a.name.toLowerCase().includes(search) || a.id.toLowerCase().includes(search)) &&
+    (status==='' || a.status===status)
+  );
+  renderTable(filtered);
+}
+function globalSearch(val) {
+  if (!val) { renderTable(applications); return; }
+  filterTable(val);
+}
+function trackApp(id) {
+  navigate('tracking', document.querySelector('.nav-item:nth-child(8)'));
+  setTimeout(() => selectTracking(id), 100);
+}
+
+// ===================== CHARTS — DASHBOARD =====================
+let monthlyChart, approvalChart;
+function initDashboardCharts() {
+  const mCtx = document.getElementById('monthlyChart')?.getContext('2d');
+  const aCtx = document.getElementById('approvalChart')?.getContext('2d');
+  if (!mCtx || !aCtx) return;
+  const months = ['Jan','Feb','Mar','Apr','May','Jun'];
+  monthlyChart = new Chart(mCtx, {
+    type:'bar',
+    data:{
+      labels: months,
+      datasets:[
+        { label:'Applications', data:[32,38,29,45,41,52], backgroundColor:'rgba(26,86,219,0.15)', borderColor:'#1a56db', borderWidth:2, borderRadius:6 },
+        { label:'Approved',     data:[22,26,18,34,29,38], backgroundColor:'rgba(16,185,129,0.15)', borderColor:'#10b981', borderWidth:2, borderRadius:6 }
+      ]
+    },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top'}}, scales:{y:{beginAtZero:true,grid:{color:'rgba(148,163,184,0.1)'}},x:{grid:{display:false}}} }
+  });
+  approvalChart = new Chart(aCtx, {
+    type:'doughnut',
+    data:{
+      labels:['Approved','Pending','Rejected'],
+      datasets:[{ data:[174,42,32], backgroundColor:['#10b981','#f59e0b','#ef4444'], borderWidth:0, hoverOffset:6 }]
+    },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'70%', plugins:{legend:{position:'bottom'}} }
+  });
+}
+
+// ===================== CHARTS — ANALYTICS =====================
+let analyticsInit = false;
+function initAnalyticsCharts() {
+  if (analyticsInit) return;
+  analyticsInit = true;
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'];
+  const grad = (ctx, c1, c2) => {
+    const g = ctx.createLinearGradient(0,0,0,250);
+    g.addColorStop(0, c1); g.addColorStop(1, c2); return g;
+  };
+  // Monthly approvals line
+  const a1 = document.getElementById('a-monthly')?.getContext('2d');
+  if (a1) new Chart(a1, { type:'line', data:{labels:months, datasets:[{label:'Approved', data:[22,26,18,34,29,38,44,40], fill:true, backgroundColor:(ctx)=>grad(ctx.chart.ctx,'rgba(26,86,219,.2)','rgba(26,86,219,0)'), borderColor:'#1a56db', tension:.4, pointBackgroundColor:'#1a56db'}]}, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(148,163,184,0.1)'}},x:{grid:{display:false}}}} });
+  // Ratio doughnut
+  const a2 = document.getElementById('a-ratio')?.getContext('2d');
+  if (a2) new Chart(a2, { type:'pie', data:{labels:['Approved','Pending','Rejected'], datasets:[{data:[174,42,32], backgroundColor:['#10b981','#f59e0b','#ef4444'], borderWidth:0}]}, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}} });
+  // Income bar
+  const a3 = document.getElementById('a-income')?.getContext('2d');
+  if (a3) new Chart(a3, { type:'bar', data:{labels:['<20K','20-40K','40-60K','60-80K','80-100K','>100K'], datasets:[{label:'Customers', data:[12,34,58,47,29,18], backgroundColor:'rgba(6,182,212,0.7)', borderRadius:6}]}, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(148,163,184,0.1)'}},x:{grid:{display:false}}}} });
+  // Loan amount bar
+  const a4 = document.getElementById('a-loan')?.getContext('2d');
+  if (a4) new Chart(a4, { type:'bar', data:{labels:['<1L','1-3L','3-5L','5-10L','>10L'], datasets:[{label:'Applications', data:[18,45,62,38,22], backgroundColor:'rgba(245,158,11,0.7)', borderRadius:6}]}, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(148,163,184,0.1)'}},x:{grid:{display:false}}}} });
+}
+
+// ===================== APPLICATION FORM =====================
+function submitApplication(e) {
+  e.preventDefault();
+  const app = {
+    id: 'APP'+String(applications.length+1).padStart(3,'0'),
+    name:       document.getElementById('f-name').value,
+    age:        +document.getElementById('f-age').value,
+    gender:     document.getElementById('f-gender').value,
+    mobile:     document.getElementById('f-mobile').value,
+    email:      document.getElementById('f-email').value,
+    occupation: document.getElementById('f-occupation').value,
+    income:     +document.getElementById('f-income').value,
+    emi:        +document.getElementById('f-emi').value,
+    loan:       +document.getElementById('f-loan').value,
+    purpose:    document.getElementById('f-purpose').value,
+    employment: document.getElementById('f-employment').value,
+    credit:     +document.getElementById('f-credit').value,
+    exp:        +document.getElementById('f-experience').value,
+    date:       new Date().toISOString().split('T')[0],
+    stage: 1
+  };
+  // Auto-determine status
+  const eligible = app.credit > 750 && app.income > 30000 && (app.emi / app.income) < 0.4 && app.exp > 2;
+  app.status = eligible ? 'Approved' : (app.credit < 600 ? 'Rejected' : 'Pending');
+  applications.unshift(app);
+  saveApps();
+  showToast(`Application ${app.id} submitted successfully!`, 'success');
+  resetForm();
+  navigate('dashboard', document.querySelector('.nav-item.active'));
+}
+function resetForm() {
+  document.getElementById('loan-form').reset();
+}
+
+// ===================== ELIGIBILITY CHECKER =====================
+function checkEligibility() {
+  const income = +document.getElementById('e-income').value;
+  const emi    = +document.getElementById('e-emi').value;
+  const credit = +document.getElementById('e-credit').value;
+  const exp    = +document.getElementById('e-experience').value;
+  const loan   = +document.getElementById('e-loan').value;
+  if (!income || !credit) { showToast('Please fill all required fields', 'error'); return; }
+
+  // Score calculation
+  let score = 0;
+  // Credit score component (max 40)
+  if (credit >= 800) score += 40;
+  else if (credit >= 750) score += 35;
+  else if (credit >= 700) score += 25;
+  else if (credit >= 651) score += 15;
+  else if (credit >= 600) score += 8;
+  else score += 2;
+  // Income component (max 25)
+  if (income >= 100000) score += 25;
+  else if (income >= 60000) score += 20;
+  else if (income >= 40000) score += 15;
+  else if (income >= 30000) score += 10;
+  else score += 5;
+  // EMI ratio (max 20)
+  const emiRatio = emi / income;
+  if (emiRatio < 0.2) score += 20;
+  else if (emiRatio < 0.3) score += 15;
+  else if (emiRatio < 0.4) score += 10;
+  else if (emiRatio < 0.5) score += 4;
+  // Experience (max 15)
+  if (exp >= 5) score += 15;
+  else if (exp >= 3) score += 12;
+  else if (exp >= 2) score += 8;
+  else if (exp >= 1) score += 4;
+
+  const eligible = credit > 750 && income > 30000 && emiRatio < 0.4 && exp > 2;
+  const risk = score >= 75 ? 'Low' : score >= 50 ? 'Medium' : 'High';
+  const recommended = Math.min(income * 60 * (score/100), loan);
+  const card = document.getElementById('result-card');
+  card.className = 'result-card ' + (eligible ? 'eligible' : 'ineligible');
+  document.getElementById('result-emoji').textContent = eligible ? '🎉' : '😔';
+  document.getElementById('result-status').textContent = eligible ? 'Eligible for Loan!' : 'Not Eligible';
+  document.getElementById('result-detail').textContent = eligible
+    ? 'Congratulations! The customer meets all eligibility criteria.'
+    : 'The customer does not meet one or more eligibility criteria.';
+  document.getElementById('res-score').textContent  = score + '%';
+  document.getElementById('res-risk').textContent   = risk;
+  document.getElementById('res-amount').textContent = '₹' + Math.round(recommended).toLocaleString('en-IN');
+  document.getElementById('eligibility-result').style.display = 'flex';
+  // Breakdown
+  const bd = document.getElementById('score-breakdown');
+  const checks = [
+    { label:'Credit Score (>750)', pass: credit > 750, value: credit },
+    { label:'Monthly Income (>₹30K)', pass: income > 30000, value: '₹' + income.toLocaleString('en-IN') },
+    { label:'EMI Ratio (<40% income)', pass: emiRatio < 0.4, value: (emiRatio*100).toFixed(1)+'%' },
+    { label:'Work Experience (>2 yrs)', pass: exp > 2, value: exp + ' yrs' },
+  ];
+  bd.innerHTML = checks.map(c => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:13px;">${c.pass?'✅':'❌'} ${c.label}</span>
+      <span style="font-size:13px;font-weight:700;color:${c.pass?'var(--accent2)':'var(--danger)'};">${c.value}</span>
+    </div>`).join('');
+}
+
+// ===================== EMI CALCULATOR =====================
+function calcEMI() {
+  const P = +document.getElementById('emi-amount').value;
+  const r = (+document.getElementById('emi-rate').value) / 12 / 100;
+  const n = +document.getElementById('emi-tenure').value;
+  if (!P || !r || !n) return;
+  const emi   = P * r * Math.pow(1+r, n) / (Math.pow(1+r, n) - 1);
+  const total = emi * n;
+  const interest = total - P;
+  document.getElementById('emi-monthly').textContent  = '₹' + Math.round(emi).toLocaleString('en-IN');
+  document.getElementById('emi-interest').textContent = '₹' + Math.round(interest).toLocaleString('en-IN');
+  document.getElementById('emi-total').textContent    = '₹' + Math.round(total).toLocaleString('en-IN');
+  document.getElementById('emi-result').style.display = 'grid';
+  document.getElementById('emi-chart-wrap').style.display = 'block';
+  // Doughnut
+  if (emiChartInst) emiChartInst.destroy();
+  const ctx = document.getElementById('emiChart')?.getContext('2d');
+  if (ctx) {
+    emiChartInst = new Chart(ctx, {
+      type:'doughnut',
+      data:{ labels:['Principal','Total Interest'], datasets:[{data:[P, interest], backgroundColor:['#1a56db','#f59e0b'], borderWidth:0}] },
+      options:{ responsive:true, maintainAspectRatio:false, cutout:'65%', plugins:{legend:{position:'bottom'}} }
+    });
+  }
+}
+
+// ===================== CREDIT SCORE ANALYZER =====================
+const scoreData = {
+  poor:     { range:[300,550], color:'#ef4444', label:'Poor',     msg:'Your credit score needs significant improvement. Focus on clearing outstanding debts and avoiding new credit.' },
+  average:  { range:[551,700], color:'#f59e0b', label:'Average',  msg:'Your score is average. Timely bill payments and reducing credit utilization can help improve it.' },
+  good:     { range:[701,800], color:'#10b981', label:'Good',     msg:'Good credit score! You qualify for most loans at competitive interest rates.' },
+  excellent:{ range:[801,900], color:'#1a56db', label:'Excellent',msg:'Excellent credit score! You qualify for the best loan offers and lowest interest rates.' }
+};
+const allSuggestions = {
+  poor:    ['Pay all outstanding EMIs and bills immediately','Avoid applying for multiple loans/cards simultaneously','Keep credit utilization below 30% of limit','Dispute any errors on your credit report','Consider a secured credit card to rebuild history'],
+  average: ['Make all payments on time — set up auto-pay','Reduce existing debt load systematically','Avoid closing old credit accounts','Maintain a healthy credit mix (loans + cards)','Limit hard inquiries on your credit'],
+  good:    ['Continue timely payments to cross 800+','Keep credit utilization under 20%','Diversify credit portfolio with different loan types','Review credit report annually for accuracy','Maintain long-term credit accounts'],
+  excellent:['Maintain current payment discipline','Periodically review credit utilization','Keep your credit mix balanced','Monitor for identity theft or unauthorized accounts','Leverage excellent score for better loan terms']
+};
+function getCategory(score) {
+  if (score <= 550) return 'poor';
+  if (score <= 700) return 'average';
+  if (score <= 800) return 'good';
+  return 'excellent';
+}
+function analyzeCredit(score) {
+  score = Math.max(300, Math.min(900, +score));
+  document.getElementById('credit-slider').value = score;
+  document.getElementById('credit-input').value  = score;
+  document.getElementById('score-display').textContent = score;
+  const cat = getCategory(score);
+  const d = scoreData[cat];
+  // Arc
+  const pct = (score - 300) / 600;
+  const dashoffset = 251.2 * (1 - pct);
+  document.getElementById('score-circle').style.strokeDashoffset = dashoffset;
+  document.getElementById('score-circle').style.stroke = d.color;
+  document.getElementById('score-category').textContent = d.label;
+  document.getElementById('score-category').style.color = d.color;
+  document.getElementById('score-message').textContent = d.msg;
+  // Progress
+  document.getElementById('score-progress').style.width = (pct*100)+'%';
+  // Pills
+  document.querySelectorAll('.score-pill').forEach(p => p.classList.remove('active'));
+  document.querySelector('.score-pill.' + cat).classList.add('active');
+  // Suggestions
+  const list = document.getElementById('suggestions-list');
+  list.innerHTML = allSuggestions[cat].map(s => `
+    <div class="suggestion-item">
+      <span class="suggestion-icon">💡</span>
+      <span>${s}</span>
+    </div>`).join('');
+}
+function syncSlider(val) {
+  analyzeCredit(val);
+}
+
+// ===================== DOCUMENT VERIFICATION =====================
+let verifiedDocs = [false,false,false,false,false];
+function toggleDoc(el, idx) {
+  verifiedDocs[idx] = !verifiedDocs[idx];
+  const statusEl = el.querySelector('.doc-status');
+  if (verifiedDocs[idx]) {
+    statusEl.textContent = '✅';
+    el.classList.add('verified');
+  } else {
+    statusEl.textContent = '⬜';
+    el.classList.remove('verified');
+  }
+  updateDocsProgress();
+}
+function verifyAll() {
+  const items = document.querySelectorAll('.doc-item');
+  items.forEach((el, i) => {
+    verifiedDocs[i] = true;
+    el.querySelector('.doc-status').textContent = '✅';
+    el.classList.add('verified');
+  });
+  updateDocsProgress();
+  showToast('All documents verified!', 'success');
+}
+function updateDocsProgress() {
+  const count = verifiedDocs.filter(Boolean).length;
+  const pct = Math.round(count/5*100);
+  document.getElementById('docs-count').textContent = count+'/5 Verified';
+  document.getElementById('docs-count').className = 'badge ' + (count===5?'badge-green': count>2?'badge-amber':'badge-red');
+  document.getElementById('docs-pct').textContent = pct+'%';
+  document.getElementById('docs-progress').style.width = pct+'%';
+  document.getElementById('docs-status-msg').textContent = count===5 ? '🎉 All documents verified! Ready for processing.' : `${5-count} document(s) pending verification`;
+  // Update doughnut
+  if (docsChart) {
+    docsChart.data.datasets[0].data = [count, 5-count];
+    docsChart.update();
+  }
+}
+function initDocsChart() {
+  if (docsChart) return;
+  const ctx = document.getElementById('docsChart')?.getContext('2d');
+  if (!ctx) return;
+  const count = verifiedDocs.filter(Boolean).length;
+  docsChart = new Chart(ctx, {
+    type:'doughnut',
+    data:{ labels:['Verified','Pending'], datasets:[{data:[count, 5-count], backgroundColor:['#10b981','#e2e8f0'], borderWidth:0, hoverOffset:4}] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'70%', plugins:{legend:{position:'bottom'}} }
+  });
+}
+
+// ===================== APPLICATION TRACKING =====================
+const stages = [
+  { label:'Submitted',            icon:'📤', desc:'Application received and logged' },
+  { label:'Under Review',         icon:'👁️', desc:'Loan officer reviewing application' },
+  { label:'Document Verification',icon:'📁', desc:'Documents being verified' },
+  { label:'Approved',             icon:'✅', desc:'Loan approved! Disbursement in progress' },
+  { label:'Rejected',             icon:'❌', desc:'Application not meeting criteria' },
+];
+function renderTrackingGrid() {
+  const grid = document.getElementById('tracking-grid');
+  grid.innerHTML = applications.slice(0,6).map(app => {
+    const badgeClass = app.status==='Approved'?'badge-green': app.status==='Rejected'?'badge-red':'badge-amber';
+    return `<div class="tracking-card" onclick="selectTracking('${app.id}')">
+      <div class="tracking-app-id">${app.id}</div>
+      <div class="tracking-app-name">${app.name}</div>
+      <div class="tracking-status"><span class="badge ${badgeClass}">${app.status}</span></div>
+    </div>`;
+  }).join('');
+}
+function selectTracking(id) {
+  const app = applications.find(a => a.id === id);
+  if (!app) return;
+  document.querySelectorAll('.tracking-card').forEach(c => {
+    c.classList.toggle('selected', c.querySelector('.tracking-app-id')?.textContent === id);
+  });
+  const detail = document.getElementById('tracking-detail');
+  detail.style.display = 'block';
+  document.getElementById('tracking-app-id').textContent = `${app.id} — ${app.name}`;
+  const badgeClass = app.status==='Approved'?'badge-green': app.status==='Rejected'?'badge-red':'badge-amber';
+  document.getElementById('tracking-app-status').innerHTML = `<span class="badge ${badgeClass}">${app.status}</span>`;
+  const timeline = document.getElementById('tracking-timeline');
+  const rejected = app.status === 'Rejected';
+  const stagesList = rejected
+    ? [stages[0], stages[1], stages[2], stages[4]]
+    : stages.slice(0, 4);
+  const currentStage = rejected ? app.stage : Math.min(app.stage, 4);
+  timeline.innerHTML = stagesList.map((s, i) => {
+    const done   = i < currentStage - 1;
+    const active = i === currentStage - 1;
+    const isRej  = rejected && i === stagesList.length - 1;
+    const cls = done ? 'done' : active ? (isRej ? 'rejected' : 'active-tl') : '';
+    return `<div class="timeline-item ${cls}">
+      <div class="timeline-dot">${s.icon}</div>
+      <div class="timeline-body">
+        <div class="timeline-title">${s.label}</div>
+        <div class="timeline-desc">${s.desc}</div>
+        <div class="timeline-time">${done||active ? app.date : 'Pending'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ===================== DARK MODE =====================
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('theme-icon').textContent = isDark ? '🌙' : '☀️';
+  localStorage.setItem('ft_theme', isDark ? 'light' : 'dark');
+}
+
+// ===================== NOTIFICATIONS =====================
+function toggleNotif() {
+  document.getElementById('notif-panel').classList.toggle('show');
+}
+document.addEventListener('click', e => {
+  const panel = document.getElementById('notif-panel');
+  if (!e.target.closest('.icon-btn') && !e.target.closest('.notif-panel')) {
+    panel.classList.remove('show');
+  }
+});
+
+// ===================== TOAST =====================
+function showToast(msg, type='info') {
+  const icons = { success:'✅', error:'❌', info:'ℹ️' };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span class="toast-icon">${icons[type]||'ℹ️'}</span><span class="toast-text">${msg}</span>`;
+  document.getElementById('toast-container').appendChild(toast);
+  setTimeout(() => toast.remove(), 3800);
+}
+
+// ===================== PDF EXPORT =====================
+function exportPDF() {
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFont('helvetica','bold');
+    doc.setFontSize(18);
+    doc.text('FinTech Loan Dashboard — Export', 14, 18);
+    doc.setFontSize(10);
+    doc.setFont('helvetica','normal');
+    doc.text('Generated: ' + new Date().toLocaleString('en-IN'), 14, 26);
+    doc.line(14, 30, 196, 30);
+    doc.setFontSize(12);
+    doc.setFont('helvetica','bold');
+    doc.text('Recent Applications', 14, 40);
+    let y = 48;
+    const headers = ['App ID','Name','Loan Amt','Credit','Status'];
+    const colW = [25,55,32,25,28];
+    let x = 14;
+    headers.forEach((h,i) => { doc.text(h, x, y); x += colW[i]; });
+    y += 6; doc.line(14, y, 196, y); y += 6;
+    doc.setFont('helvetica','normal');
+    applications.slice(0,12).forEach(app => {
+      x = 14;
+      [app.id, app.name, '₹'+Math.round(app.loan/1000)+'K', String(app.credit), app.status].forEach((v,i)=>{ doc.text(String(v).substring(0,20), x, y); x+=colW[i]; });
+      y += 8;
+      if (y > 270) { doc.addPage(); y = 20; }
+    });
+    doc.save('fintech-loan-dashboard.pdf');
+    showToast('PDF exported successfully!', 'success');
+  } catch(e) { showToast('PDF export failed — try again', 'error'); }
+}
+
+// ===================== INIT =====================
+window.addEventListener('DOMContentLoaded', () => {
+  // Restore theme
+  const theme = localStorage.getItem('ft_theme') || 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  document.getElementById('theme-icon').textContent = theme==='dark'?'☀️':'🌙';
+  // Init dashboard
+  renderTable(applications);
+  initDashboardCharts();
+  animateCounters();
+  // Init credit slider
+  analyzeCredit(750);
+});
+</script>
+</body>
+</html>
